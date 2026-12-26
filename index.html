@@ -334,6 +334,73 @@
 </style>
 </head>
 <body>
+<style id="uxcss">
+  /* reading size, clearer markers, the touch layout: set from the settings as --tz (text), --bs (button size), --bo (button opacity) */
+  :root { --tz: 1; --bs: 1; --bo: 1; }
+  #msg { font-size: calc(18px * var(--tz)); max-width: min(calc(640px * var(--tz)), 86vw); white-space: normal; text-align: center; line-height: 1.38; }
+  .touch #msg { font-size: calc(15px * var(--tz)); max-width: 40vw; }
+  #msg .tq { display: inline-block; width: calc(8px * var(--tz)); height: calc(8px * var(--tz)); margin-right: 10px; border-radius: 1.5px; background: var(--chlL); vertical-align: .06em; }
+  #msg .tq ~ b { display: inline-block; min-width: 14px; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #f6efe3; color: var(--ink); font: 700 calc(11px * var(--tz))/1.3 var(--sans); font-style: normal; letter-spacing: .06em; vertical-align: .08em; text-align: center; }
+  #hint { font-size: calc(14px * var(--tz)); } #hint b { font-size: calc(11px * var(--tz)); }
+  #room { font-size: calc(30px * (.6 + .4 * var(--tz))); } #room small { font-size: calc(10px * var(--tz)); }
+  #tasks .t em { font-size: calc(11px * var(--tz)); } #tasks .t b { font-size: calc(13px * var(--tz)); } #tasks .t b small { font-size: calc(11px * var(--tz)); } #tasks .go { font-size: calc(13px * var(--tz)); }
+  #tasks .t s i { width: calc(9px * var(--tz)); height: calc(9px * var(--tz)); } #lives i { width: calc(10px * var(--tz)); height: calc(10px * var(--tz)); }
+  #crew { font-size: calc(13px * var(--tz)); }
+  .mk span { font-size: calc(13px * var(--tz)); line-height: calc(18px * var(--tz)); } .mk span em { font-size: calc(11px * var(--tz)); line-height: calc(14px * var(--tz)); }
+
+  /* captions for sounds, just above the subtitle line */
+  #cap { position: fixed; left: 50%; bottom: calc(128px + 12px * var(--tz)); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #cap div { padding: 3px 10px 4px; border-radius: 4px; background: rgba(12,22,22,.55); font: calc(13px * var(--tz))/1.3 var(--sans); letter-spacing: .02em; color: #e9f6f4; white-space: nowrap; }
+  .touch #cap { bottom: calc(82px + 30px * (var(--tz) - 1) + var(--sb)); max-width: 44vw; }
+  .touch #cap div { white-space: normal; text-align: center; }
+  @media (orientation: portrait) { .touch #cap { bottom: calc(250px * var(--bs) + var(--sb)); max-width: 80vw; } }
+
+  /* the first time: one line, while the camera finds the monkey */
+  #intro { position: fixed; left: 50%; top: 66%; transform: translate(-50%, -50%); z-index: 2; max-width: 84vw; pointer-events: none; text-align: center; opacity: 0; transition: opacity 1.1s ease;
+    font: italic 400 calc(24px * var(--tz))/1.3 var(--serif); color: #fbf6ec; text-shadow: 0 1px 16px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.4); }
+  #intro small { display: block; margin-bottom: 9px; font: 600 calc(10px * var(--tz))/1 var(--sans); font-style: normal; letter-spacing: .22em; text-transform: uppercase; opacity: .7; }
+  #intro.on { opacity: 1; }
+  .touch #intro { font-size: calc(20px * var(--tz)); }
+
+  /* clearer markers: a shape for each kind of thing, an outline, and colours that stay apart for colour-blind eyes */
+  .hc .mk i { box-shadow: 0 0 0 2px #0b1414, 0 0 8px rgba(0,0,0,.5); }
+  .hc .mk.sv { --c: #ff9f1c !important; } .hc .mk.sv i { box-shadow: 0 0 0 2px #0b1414, inset 0 0 0 3px #0b1414; width: 14px; height: 14px; left: -7px; top: -7px; }
+  .hc .mk.sk { --c: #56b4e9 !important; } .hc .mk.sk i { border-radius: 1px; width: 12px; height: 12px; left: -6px; top: -6px; }
+  .hc .mk.sd { --c: #f0e442 !important; } .hc .mk.sd i { width: 9px; height: 9px; left: -4.5px; top: -4.5px; }
+  .hc .mk.sx { --c: #3ddc97 !important; } .hc .mk.sx i { border-radius: 2px 2px 0 0; width: 9px; height: 15px; left: -4.5px; top: -9px; }
+  .hc .mk.sg { --c: #8fc8ff !important; } .hc .mk.sg i { background: transparent; box-shadow: 0 0 0 2px #0b1414, inset 0 0 0 3px var(--c), inset 0 0 0 5px #0b1414; width: 14px; height: 14px; left: -7px; top: -7px; }
+  .hc .mk.p i { box-shadow: 0 0 0 2px #0b1414; }
+  .hc .mk.edge i { box-shadow: none; filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000); }
+  .hc .mk span { padding: 0 3px; border-radius: 3px; background: rgba(8,14,14,.72); text-shadow: none; }
+  .hc .mk.p span { color: #fff8ec; }
+
+  /* touch: button size and opacity, and the left-handed way round */
+  #touch .tb { width: calc(62px * var(--bs)); height: calc(62px * var(--bs)); right: calc(var(--x, 26px) * var(--bs) + env(safe-area-inset-right)); bottom: calc(var(--y, 26px) * var(--bs) + env(safe-area-inset-bottom)); opacity: var(--bo); }
+  #touch .tb.big { width: calc(84px * var(--bs)); height: calc(84px * var(--bs)); }
+  #touch .tb.use { width: calc(72px * var(--bs)); height: calc(72px * var(--bs)); }
+  #touch .tb.sm { width: calc(52px * var(--bs)); height: calc(52px * var(--bs)); }
+  #touch .tb.top { right: auto; bottom: auto; width: 42px; height: 42px; }
+  .lefty #touch .tb:not(.top) { right: auto; left: calc(var(--x, 26px) * var(--bs) + env(safe-area-inset-left)); }
+  .lefty.touch #room { left: auto; right: calc(34px + var(--sr)); text-align: right; }
+
+  /* settings: bigger targets for thumbs */
+  .touch #menu .set { min-height: 50px; }
+  .touch #menu .seg button { min-height: 40px; padding: 0 14px; }
+  .touch #menu .back { width: 44px; height: 44px; }
+  .touch #menu input[type=range] { height: 40px; }
+  .touch #menu input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -11px; }
+  .touch #menu input.sw { width: 48px; height: 28px; border-radius: 14px; } .touch #menu input.sw::after { width: 22px; height: 22px; } .touch #menu input.sw:checked::after { transform: translateX(20px); }
+  .touch #menu .btn.sm { min-height: 40px; }
+  #menu .set .btn.sm { flex: none; }
+  #menu .keymap .set { min-height: 40px; } #menu .keymap .btn.kc { min-width: 84px; font-family: ui-monospace, Menlo, monospace; letter-spacing: .02em; }
+  #menu .keymap .btn.kc.wait { border-color: var(--chl); color: var(--chlD); animation: blink 1s ease-in-out infinite; }
+  #menu .set .hintx { flex: 1; font-size: 14px; }
+  /* found things on the menu: how many, and a word when there's something new */
+  #menu .mi small.fc { margin-left: 12px; font: 600 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: rgba(243,237,226,.55); vertical-align: .3em; }
+  #menu .mi.new small.fc::after { content: '  · new'; color: var(--chlL); }
+  #menu .sheet .mi small.fc { color: var(--ink2); } #menu .sheet .mi.new small.fc::after { color: var(--chlD); }
+  @media (prefers-reduced-motion: reduce) { #menu .keymap .btn.kc.wait { animation: none; } }
+</style>
 <div id="cross"></div>
 <div id="hint"></div>
 <div id="room"></div>
@@ -343,6 +410,8 @@
 <div id="crew"></div>
 <div id="hud"><div id="lives"></div><div id="tasks"></div><div id="breath"><span></span></div></div>
 <div id="msg"></div>
+<div id="cap" aria-live="polite"></div>
+<div id="intro" aria-hidden="true"></div>
 <div id="end" role="dialog" aria-modal="true"><div class="endIn">
   <div class="eyebrow" id="endK"></div>
   <div id="endA"></div><div id="endB"></div>
@@ -427,6 +496,19 @@
       <label class="set"><span>effects</span><input type="range" id="fxv" min="0" max="1" step="0.05" value="1"><output id="fxvV">100</output></label>
       <h4>help</h4>
       <label class="set"><span>markers: where the valves, the key, the ducks and your friends are</span><input type="checkbox" class="sw" id="mk" checked></label>
+      <label class="set"><span>hints, the first time something comes up</span><input type="checkbox" class="sw" id="hintsOn" checked></label>
+      <div class="set"><span>seen them all before?</span><button type="button" class="btn sm" id="hintsAgain">show them again</button></div>
+      <h4>seeing and hearing</h4>
+      <div class="set"><span>text size: subtitles, hints and labels</span><div class="seg" id="tzSeg"></div></div>
+      <label class="set"><span>clearer markers: a shape for each thing, and colours that stay apart</span><input type="checkbox" class="sw" id="hcOn"></label>
+      <label class="set"><span>captions for sounds, like [humming, far away]</span><input type="checkbox" class="sw" id="capOn"></label>
+      <label class="set"><span>fewer flashes</span><input type="checkbox" class="sw" id="noflOn"></label>
+      <h4 class="touch-only">touch</h4>
+      <label class="set touch-only"><span>left-handed: the stick on the right, the buttons on the left</span><input type="checkbox" class="sw" id="leftyOn"></label>
+      <div class="set touch-only"><span>button size</span><div class="seg" id="bsSeg"></div></div>
+      <label class="set touch-only"><span>button opacity</span><input type="range" id="bo" min="0.3" max="1" step="0.05" value="1"><output id="boV">100</output></label>
+      <h4 class="kbd-only">keys</h4>
+      <div class="keymap kbd-only" id="keyMap"></div>
     </div>
   </section>
 
@@ -627,7 +709,7 @@ if (IS_TOUCH) {
   Object.assign(QLV.low, { fast: 1, lite: 3, dpr: 1.0, floor: 1, shells: 2, lamps: 2, mirror: 0 });
   Object.assign(QLV.potato, { fast: 1, lite: 3, dpr: 0.8, floor: 1, shells: 1, lamps: 1, mirror: 0, noShafts: 1 });
 }
-const QNAMES = ['potato', 'low', 'medium', 'high'], Q0 = IS_TOUCH ? 'low' : 'high';   // where 'auto' starts on a new device (phones work their way up from the menu)
+const QNAMES = ['potato', 'low', 'medium', 'high'], Q0 = IS_TOUCH ? 'potato' : 'high';   // where 'auto' starts on a new device (phones work their way up from the menu)
 const QUALITY = (() => {
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; };
   if (IS_TOUCH && ls('elsewhere-q-phone') !== '1') {   // once, with the phone path: a phone that was on medium or high (or that auto took
@@ -635,6 +717,10 @@ const QUALITY = (() => {
     ls('elsewhere-q-phone', '1'); const hi = v => v === 'medium' || v === 'high';
     if (hi(ls('elsewhere-quality'))) ls('elsewhere-quality', 'auto'); if (hi(ls('elsewhere-quality-auto'))) ls('elsewhere-quality-auto', 'low');
     try { const st = JSON.parse(localStorage.getItem('elsewhere-settings')); if (st && hi(st.q)) { st.q = 'auto'; localStorage.setItem('elsewhere-settings', JSON.stringify(st)); } } catch (e) { }
+  }
+  if (IS_TOUCH && ls('elsewhere-q-potato') !== '1') {   // once: phones start on potato, the smoothest look (settings can raise it)
+    ls('elsewhere-q-potato', '1'); ls('elsewhere-quality', 'potato'); ls('elsewhere-quality-auto', 'potato');
+    try { const st = JSON.parse(localStorage.getItem('elsewhere-settings')) || {}; st.q = 'potato'; localStorage.setItem('elsewhere-settings', JSON.stringify(st)); } catch (e) { }
   }
   const pick = ls('elsewhere-quality'), seen = ls('elsewhere-quality-auto');
   const Q = { level: QNAMES.includes(pick) || pick === 'auto' ? pick : 'auto', active: 'high', cfg: null, names: ['auto', ...QNAMES], failed: {}, furs: [] };
@@ -681,8 +767,8 @@ window.FPS = FPS;
 // n of a monkey's fur shells, spread evenly over the full length of the fur (any monkey made with 10)
 function furShells(M, n, lb = 0) {
   const N = M.meshes.length - 1; M.meshes.forEach((m, i) => { m.visible = i === 0 || (n > 0 && Math.round(Math.round(i * n / N) * N / n) === i); });
-  M.lbReq = lb; if (lb === 0 && IS_TOUCH && (QUALITY.active === 'low' || QUALITY.active === 'potato')) lb = 3;
-  M.nSh = n; if (M.lod) M.lod(lb, QUALITY.active === 'high' && !IS_TOUCH ? lb : lb === 3 ? 1 : Math.max(1, lb));
+  M.lbReq = lb; const pot = IS_TOUCH && QUALITY.active === 'potato'; if (lb === 0 && IS_TOUCH && QUALITY.active === 'low') lb = 3;
+  M.nSh = n; if (M.lod) M.lod(pot ? Math.max(1, lb) : lb, pot ? 2 : QUALITY.active === 'high' && !IS_TOUCH ? lb : lb === 3 ? 1 : Math.max(1, lb));
 }
 const _cvF = new THREE.Frustum(), _cvM = new THREE.Matrix4(), _cvS = new THREE.Sphere();
 function camSees(x, y, z, r) { _cvM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _cvF.setFromProjectionMatrix(_cvM); _cvS.center.set(x, y, z); _cvS.radius = r; return _cvF.intersectsSphere(_cvS); }
@@ -2592,10 +2678,16 @@ const waterMat = new THREE.ShaderMaterial({
       vec4 mp = mapAt(p);
       float calm = h21(mod(floor(p / CS), NPf) + 3.7) < 0.4 ? 0.25 : 1.0;          // some pools lie almost still, like glass
       // slow, low swell: long gentle waves and a fine shimmer, no chop
+      #if LITE > 2
+      vec2 gr = calm * vec2(sin(p.x * 1.1 + t * 0.35) * 0.008 + sin((p.x + p.y) * 2.2 - t * 0.5) * 0.007, cos(p.y * 1.3 - t * 0.3) * 0.008 + sin((p.x - p.y) * 2.4 + t * 0.45) * 0.007);
+      const int NRIP = 8;
+      #else
       vec2 gr = calm * vec2(sin(p.x * 1.1 + t * 0.35) * 0.007 + sin((p.x + p.y) * 2.2 - t * 0.5) * 0.006 + sin(p.x * 5.3 - t * 0.9) * 0.0028 + sin((p.x * 0.7 - p.y) * 9.0 + t * 1.3) * 0.0014,
                             cos(p.y * 1.3 - t * 0.3) * 0.007 + sin((p.x - p.y) * 2.4 + t * 0.45) * 0.006 + cos(p.y * 5.0 + t * 0.8) * 0.0028 + cos((p.y * 0.8 + p.x) * 8.5 - t * 1.2) * 0.0014);
+      const int NRIP = 16;
+      #endif
       float crest = 0.0;
-      for (int i = 0; i < 16; i++) {
+      for (int i = 0; i < NRIP; i++) {
         vec4 r = uRip[i]; float age = t - r.z;
         if (age < 0.0 || age > 4.5) continue;
         vec2 d = p - r.xy; float dist = length(d) + 1e-4, k = dist - age * 0.75;
@@ -2619,7 +2711,11 @@ const waterMat = new THREE.ShaderMaterial({
       }
       float NV = max(dot(n, V), 0.0);
       float fres = 0.02 + 0.98 * pow(1.0 - NV, 5.0);
+      #if LITE > 2
+      vec3 refl = ceilRefl(vW, reflect(-V, n), 0.03);
+      #else
       vec3 refl = usePlanar(vW.y) ? planar(vW, n.xz * 0.16, 0.0) : ceilRefl(vW, reflect(-V, n), 0.03);
+      #endif
       // looking into it: the floor below, bent by the surface; the water takes red out first, then green: clear, and blue
       float depthHere = clamp(vW.y - mp.b, 0.05, 30.0), thick = min(depthHere * (1.0 + 1.0 / max(V.y, 0.1)) * 0.5, 60.0);
       #if LITE > 2
@@ -4194,6 +4290,8 @@ function planDucts(r, c, K) {
   }
   return runs;
 }
+// is p inside a duct, with room to spare (m) on every side?
+function ductAt(p, m) { for (const d of DUCTS) for (const q of d.ins) { if (p.y < q.y1 + m || p.y > q.y2 - m) continue; const x = q.x1 + wrapP(p.x - q.x1), z = q.z1 + wrapP(p.z - q.z1); if (x > q.x1 + m && x < q.x2 - m && z > q.z1 + m && z < q.z2 - m) return true; } return false; }
 function inDuct(p) { for (const d of DUCTS) for (const q of d.ins) { if (p.y < q.y1 || p.y > q.y2) continue; const x = q.x1 + wrapP(p.x - q.x1), z = q.z1 + wrapP(p.z - q.z1); if (x > q.x1 && x < q.x2 && z > q.z1 && z < q.z2) return true; } return false; }
 function ducts(r, c, K) {
   if (!r.ductPlan) {
@@ -4538,14 +4636,21 @@ function viewWedge() {
 function seenAt(x, z) {   // is the room copy at (x, z) in view (yes if there's no telling)
   const r = roomAtXZ(x, z); if (!r) return true; const G = RGROUPS.get(rkey(r.id, Math.floor((x - r.X0) / PERIOD) * PERIOD, Math.floor((z - r.Z0) / PERIOD) * PERIOD)); return !G || G.vis;
 }
+const RGA = [];
 function poolVis() {
   const c = camera.position, r0 = roomAtXZ(c.x, c.z), ox = r0 ? Math.floor((c.x - r0.X0) / PERIOD) * PERIOD : 0, oz = r0 ? Math.floor((c.z - r0.Z0) / PERIOD) * PERIOD : 0;
   // only sure of it when the eye is in the room or one of its doorways (not, say, inside a wall): otherwise draw everything
   let solid = false; eachNear(SH, c.x, c.z, c.x, c.z, s => { if (c.y > s.y1 && c.y < s.y2 && c.x > s.x1 && c.x < s.x2 && c.z > s.z1 && c.z < s.z2) solid = true; });
   const lx = c.x - ox, lz = c.z - oz, inH = c.x > HOUSE.x1 && c.x < HOUSE.x2 && c.z > HOUSE.z1 && c.z < HOUSE.z2, ok = r0 && !solid && (inH || groundAt(c.x, c.z, c.y) > -1e8) && ((lx > r0.ix0 - 0.4 && lx < r0.ix1 + 0.4 && lz > r0.iz0 - 0.4 && lz < r0.iz1 + 0.4) || r0.doors.some(d => Math.abs((d.side < 2 ? lz : lx) - d.a) < d.w / 2 + 0.3));
-  for (const G of RGROUPS.values()) G.vis = !VIS_ON || !ok;
+  const pr = IS_TOUCH && VIS_ON && !ok && started ? roomAtXZ(P.pos.x, P.pos.z) : null;
+  if (RGA.length !== RGROUPS.size) { RGA.length = 0; for (const G of RGROUPS.values()) RGA.push(G); }
+  for (let i = 0; i < RGA.length; i++) RGA[i].vis = !VIS_ON || (!ok && !pr);
   if (VIS_ON && ok) { VIS_N = 0; const w = viewWedge(); visWalk(r0, ox, oz, w[0], w[1], 0, c.x, c.z, -1); }
-  let ch = PACK_DIRTY; for (const G of RGROUPS.values()) if (G.vis !== G.was) { G.was = G.vis; ch = true; for (const m of G.meshes) m.visible = G.vis; if (G.packs) for (const P of G.packs) P.dirty = true; }
+  else if (pr) { VIS_N = 0; visWalk(pr, Math.floor((P.pos.x - pr.X0) / PERIOD) * PERIOD, Math.floor((P.pos.z - pr.Z0) / PERIOD) * PERIOD, 0, TAU, 0, P.pos.x, P.pos.z, -1);
+    if (r0) visWalk(r0, ox, oz, 0, TAU, 0, c.x, c.z, -1); }
+  const now = U.uTime.value; let ch = PACK_DIRTY;
+  if (IS_TOUCH) for (let i = 0; i < RGA.length; i++) { const G = RGA[i]; if (G.vis) G.lastV = now; else if (G.was && now - G.lastV < 1.5) G.vis = true; }
+  for (let i = 0; i < RGA.length; i++) { const G = RGA[i]; if (G.vis === G.was) continue; G.was = G.vis; ch = true; for (const m of G.meshes) m.visible = G.vis; if (G.packs) for (const P of G.packs) P.dirty = true; }
   if (ch) { PACK_DIRTY = false; packSync(); }
   floatSync(U.uTime.value);
   for (const h of HER.list) if (h.obj) { const p = h.obj.position; h.obj.visible = seenAt(p.x, p.z) || seenAt(p.x + 0.8, p.z + 0.8) || seenAt(p.x - 0.8, p.z + 0.8) || seenAt(p.x + 0.8, p.z - 0.8) || seenAt(p.x - 0.8, p.z - 0.8); }
@@ -9430,7 +9535,8 @@ const _camT = new THREE.Vector3(), _camW = new THREE.Vector3(), _camF = new THRE
 function crit(o, k, kv, to, w, dt) { const y = o[k] - to, v = o[kv] || 0, e = Math.exp(-w * dt), j = v + w * y; o[k] = to + (y + j * dt) * e; o[kv] = (v - w * j * dt) * e; }
 const _LIFTS = [0.32, 0.62], _GS = { pos: null, yaw: 0, vel: null, speed: 0, mode: 'ground', ground: (x, z, y) => floorAt(x, z, y), headroom: 9, look: _look, t: 0, dt: 0, under: false, ridePitch: 0, tilt: 0 };
 // how far back the camera can be along _camF from _camT, pitched up (raised) by `up` radians
-function camReach(up, want) { const cp = Math.cos(P.pitch - up); _camG.set(-Math.sin(P.yaw) * cp, Math.sin(P.pitch - up), -Math.cos(P.yaw) * cp); _camW.copy(_camT).addScaledVector(_camG, -want); return camHit(_camT, _camW) * want; }
+const CAM_OVER = 0.6;   // how far the camera will rise over low things (steps, edges) rather than zoom in for them
+function camReach(up, want) { const cp = Math.cos(P.pitch - up); _camG.set(-Math.sin(P.yaw) * cp, Math.sin(P.pitch - up), -Math.cos(P.yaw) * cp); _camW.copy(_camT).addScaledVector(_camG, -want); return camHit(_camT, _camW, !P.inDuct && !P.locker) * want; }
 function poseMonkey(dt) {
   const p = P.pos, swimming = P.swim || P.under, mode = P.ride ? 'ride' : P.climb ? 'climb' : swimming ? 'swim' : !P.ground ? 'air' : P.idleT > 5 ? 'sit' : 'ground';
   FEEL.update(dt);
@@ -9483,12 +9589,24 @@ function poseMonkey(dt) {
   FEEL.lift += (Math.min(up, P.pitch + 1.35) - FEEL.lift) * Math.min(1, dt * 3.5);
   const pit = P.pitch - FEEL.lift, cp = Math.cos(pit); _camF.set(-Math.sin(P.yaw) * cp, Math.sin(pit), -Math.cos(P.yaw) * cp);
   _camW.copy(_camT).addScaledVector(_camF, -want);
-  const t = camHit(_camT, _camW);
+  const t = camHit(_camT, _camW, !P.inDuct && !P.locker);   // (stairs and edges don't pull it in: it rises over them, below)
   const d = Math.max(0.06, want * t - 0.1); FEEL.reach = want * t;
   P.camNow = P.camNow == null || d < P.camNow ? d : P.camNow + (d - P.camNow) * Math.min(1, dt * 3);
   camera.position.copy(_camT).addScaledVector(_camF, -P.camNow);
-  const cg = floorAt(camera.position.x, camera.position.z, camera.position.y + 0.2);
-  if (camera.position.y < cg + 0.1 && cg > -1e3 && !waterInfo(camera.position.x, camera.position.z)) camera.position.y = cg + 0.1;
+  // over stairs and edges: rise smoothly above whatever is under the camera (quick to rise, slow to settle), never inside it
+  const cg = floorAt(camera.position.x, camera.position.z, camera.position.y + CAM_OVER + 0.1), dry = cg > -1e3 && !waterInfo(camera.position.x, camera.position.z);
+  const need = dry ? Math.max(0, cg + 0.25 - camera.position.y) : 0;
+  P.camLift = P.camLift == null ? need : P.camLift + (need - P.camLift) * Math.min(1, dt * (need > P.camLift ? 14 : 4));
+  camera.position.y += P.camLift;
+  if (dry && camera.position.y < cg + 0.08) camera.position.y = cg + 0.08;
+  // in a duct its thin walls don't stop the camera, so it keeps itself inside: level, behind the monkey, as far back as the duct
+  // goes (round a corner, closer). Coming out, it eases back to the usual distance
+  if (P.inDuct) {
+    const fp = clamp(pit, -0.12, 0.08), fc = Math.cos(fp); _camG.set(-Math.sin(P.yaw) * fc, Math.sin(fp), -Math.cos(P.yaw) * fc);
+    let ok = 0; for (let k = 1; k <= 12; k++) { _camA.copy(_camT).addScaledVector(_camG, -want * k / 12); if (!ductAt(_camA, 0.07)) break; ok = k; }
+    P.camNow = Math.max(0.12, want * ok / 12 - 0.04); P.camLift = 0;
+    camera.position.copy(_camT).addScaledVector(_camG, -P.camNow);
+  }
   // shake: smooth, not jitter (a few slow sines at odd rates), and it fades out fast
   const sh = Math.min(1.4, SHAKE.v) * (calm ? 0.3 : 1), s2 = sh * (0.55 + 0.45 * sh); SHAKE.v = Math.max(0, SHAKE.v - dt * 2.5);
   const nx = Math.sin(time * 37.1) * 0.55 + Math.sin(time * 61.7 + 1.9) * 0.3 + Math.sin(time * 23.3 + 4.1) * 0.15, ny = Math.sin(time * 33.7 + 0.7) * 0.55 + Math.sin(time * 57.1 + 2.6) * 0.3 + Math.sin(time * 19.9 + 5.3) * 0.15;
@@ -9505,10 +9623,11 @@ function _hAx(o, d, lo, hi) { if (Math.abs(d) < 1e-9) return o >= lo && o <= hi;
 function _hSlab(x1, y1, z1, x2, y2, z2) { const pad = 0.12, a = _hA, d = _hD; _hs0 = 0; _hs1 = _hT;
   if (!_hAx(a.x, d.x, x1 - pad, x2 + pad) || !_hAx(a.y, d.y, y1 - pad, y2 + pad) || !_hAx(a.z, d.z, z1 - pad, z2 + pad)) return;
   if (_hs0 > 0 && _hs0 < _hT) _hT = _hs0; }
-const _hSolid = s => _hSlab(s.x1, s.y1, s.z1, s.x2, s.y2, s.z2);
-function camHit(a, b) {
-  _hT = 1; _hA.copy(a); _hD.subVectors(b, a);
-  eachNear(SH, Math.min(a.x, b.x) - 0.3, Math.min(a.z, b.z) - 0.3, Math.max(a.x, b.x) + 0.3, Math.max(a.z, b.z) + 0.3, _hSolid);
+let _hLow = -1e9;   // camera rays: solids whose top is below this don't block (the camera rises over them instead)
+const _hSolid = s => { if (s.y2 < _hLow) return; _hSlab(s.x1, s.y1, s.z1, s.x2, s.y2, s.z2); };
+function camHit(a, b, low) {
+  _hT = 1; _hA.copy(a); _hD.subVectors(b, a); _hLow = low ? Math.max(a.y, b.y) + CAM_OVER : -1e9;
+  eachNear(SH, Math.min(a.x, b.x) - 0.3, Math.min(a.z, b.z) - 0.3, Math.max(a.x, b.x) + 0.3, Math.max(a.z, b.z) + 0.3, _hSolid); _hLow = -1e9;
   if (nearHouse(a) || nearHouse(b)) {
     for (const c of COLS) if (c.wall || (c.door && Math.abs(c.door.ang) < 0.3)) _hSlab(c.x1, -0.3, c.z1, c.x2, c.wall ? 3.1 : 2.2, c.z2);
     if (inFoot(a.x, a.z)) { _hSlab(HOUSE.x1, 2.8, HOUSE.z1, HOUSE.x2, 3.2, HOUSE.z2); _hSlab(HOUSE.x1, -0.5, HOUSE.z1, HOUSE.x2, -0.02, HOUSE.z2); }
@@ -9648,15 +9767,22 @@ const NAV = (() => {
   const DOORCOST = 24;
   // distances to a set of goal squares, spreading outward over the squares she can get from (orthogonal 2, diagonal 3, plus
   // wading, swimming, climbing and doors), stopping early once `stopAt` has been reached and the front has moved past it
-  function flow(D, seeds, stopAt = -1, budget = 1e9) {
-    D.fill(65535); const B = []; let lo = 0;
+  function flow(D, seeds, stopAt = -1, budget = 1e9) { const st = flowStart(D, seeds, stopAt); flowRun(st, budget); return st.n; }
+  // the same spread, a slice at a time: flowRun does about `slice` squares and says whether it has finished
+  function flowStart(D, seeds, stopAt = -1) {
+    D.fill(65535); const B = [];
     for (const [k, c] of seeds) { if (D[k] <= c) continue; D[k] = c; (B[c] = B[c] || []).push(k); }
-    let stopC = 65535, n = 0;
-    for (let c = 0; c < B.length || c <= lo; c++) {
-      const q = B[c]; if (!q) { if (c > B.length) break; continue; }
-      if (c > stopC + 40) break;
-      for (let i = 0; i < q.length; i++) {
-        const k = q[i]; if (D[k] !== c) continue; if (k === stopAt && stopC === 65535) stopC = c; if (++n > budget) return n;
+    return { D, B, stopAt, stopC: 65535, n: 0, c: 0, i: 0, done: false, maxC: 1e9 };
+  }
+  function flowRun(st, slice) {
+    if (st.done) return true;
+    const D = st.D, B = st.B, stopAt = st.stopAt, lim = st.n + slice;
+    for (; st.c < B.length; st.c++, st.i = 0) {
+      const c = st.c, q = B[c]; if (!q) continue;
+      if (c > st.stopC + 40) break;
+      for (; st.i < q.length; st.i++) {
+        if (st.n >= lim) return false; if (c > st.maxC) { st.c = B.length; break; }
+        const k = q[st.i]; if (D[k] !== c) continue; if (k === stopAt && st.stopC === 65535) st.stopC = c; st.n++;
         const a = k % N, b = (k - a) / N;
         for (let e = 0; e < 8; e++) {
           const a2 = (a + DX[e] + N) % N, b2 = (b + DZ[e] + N) % N, j = a2 + b2 * N; if (!can(j, k)) continue;   // she'd walk j -> k
@@ -9667,7 +9793,7 @@ const NAV = (() => {
       }
       B[c] = null;
     }
-    return n;
+    st.done = true; st.B = null; return true;
   }
   // can a straight line from p to q be walked (no blocked squares, no climbs or drops, no shut doors)?
   function walkLine(x0, z0, x1, z1) {
@@ -9681,7 +9807,7 @@ const NAV = (() => {
     for (let i = 1; i < n; i++) { const t = i / n, k = idx(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); if (O[k]) return false; if (G[k] > y0 + (y1 - y0) * t + 0.1 && G[k] < 1e8) return false; }
     return true;
   }
-  return { C, N, G, GE, W, O, X, DC, UP, DOWN, SWIM, TREAD, idx, build, flow, walkLine, sightLine, syncDoors, doorShut, DX, DZ, near, can, HY, HW, HC, CL };
+  return { C, N, G, GE, W, O, X, DC, UP, DOWN, SWIM, TREAD, idx, build, flow, flowStart, flowRun, walkLine, sightLine, syncDoors, doorShut, DX, DZ, near, can, HY, HW, HC, CL };
 })();
 
 // ---------- how angry she is: it grows with time, and every time you get away from her
@@ -9805,6 +9931,7 @@ const NET = (() => {
     }
     else if (d.t === 'ev') { if (d.k === 'win') GAME.win(d.i, d.who, true); else WORLD.netEv(d.k, d.i, d.who); }
     else if (d.t === 'grab') { const h = HER.list[d.i]; if (h && !WORLD.S.struggle && !GAME.over && !P.dead) WORLD.struggle(h); else R.hc.send({ t: 'freed', i: d.i, won: true }); }
+    else if (d.t === 'drop') { if (WORLD.S.struggle) { WORLD.S.struggle = null; $('msg').style.opacity = 0; P.inv = Math.max(P.inv, 2.6); say('she got bored of holding you and put you down'); } }
     else if (d.t === 'reset') GAME.reset(true);
   }
 
@@ -9828,7 +9955,7 @@ const NET = (() => {
         const h = HER.list.map(h => [f2(h.pos.x), f2(h.pos.y), f2(h.pos.z), f2(h.yaw), h.act ? h.act.getClip().name : 'idle', f2(h.visY || h.pos.y), h.state, (h.hi ? 1 : 0) | (h.sees ? 2 : 0), f2(Math.hypot(h.vel.x, h.vel.z))]);
         const p = [['host', R.name, 0, myState()]]; for (const r of R.rem.values()) p.push([r.id, r.name, r.col, [f2(r.pos.x), f2(r.pos.y), f2(r.pos.z), r.myaw, r.speed, MODES.indexOf(r.mode), (r.safe ? 1 : 0) | (r.perched ? 2 : 0) | (r.locker ? 4 : 0) | (r.under ? 8 : 0) | (r.ride ? 16 : 0) | (r.alive ? 32 : 0) | (r.inv ? 64 : 0) | (r.started ? 128 : 0)]]);
         sendAll({ t: 's', h, r: RAGE.level, p });
-        for (const hh of HER.list) if (hh.grabbed && time - hh.grabT > 15) { hh.grabbed = null; hh.stunT = 1; }
+        for (const hh of HER.list) if (hh.grabbed && time - hh.grabT > 15) { const c = R.conns.find(c => c.peer === hh.grabbed.id); if (c) c.send({ t: 'drop', i: HER.list.indexOf(hh) }); hh.grabbed = null; hh.stunT = 1; }
       } else if (R.hc && R.hc.open) R.hc.send({ t: 'm', s: myState() });
     }
     // the other monkeys
@@ -9894,7 +10021,7 @@ const HER = (() => {
     return (buf = b.buffer);
   }
   // her materials get the same lift outside as the monkey's (the pool rooms are lit by their own shaders, not by lamps)
-  const lift = m => { m.onBeforeCompile = sh => { sh.uniforms.uExtra = HER.uExtra; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uExtra;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uExtra;'); }; m.needsUpdate = true; };
+  const lift = m => { m.userData.lift = 1; m.onBeforeCompile = sh => { sh.uniforms.uExtra = HER.uExtra; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uExtra;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uExtra;'); }; m.needsUpdate = true; };
   let proto = null, protoWait = null;
   function rig(src) {   // a copy of her that shares geometry and materials, with its own bones
     const dst = src.clone(true), sa = [], da = []; src.traverse(o => sa.push(o)); dst.traverse(o => da.push(o));
@@ -9902,10 +10029,12 @@ const HER = (() => {
     da.forEach((o, i) => { if (o.isSkinnedMesh) { const s = sa[i]; o.bind(new THREE.Skeleton(s.skeleton.bones.map(b => map.get(b)), s.skeleton.boneInverses), s.bindMatrix); } });
     return dst;
   }
+  const SPARE = [];
+  function mk() { const turn = rig(proto.turn), inner = turn.children[0].children[0], mixer = new THREE.AnimationMixer(inner), A = {};
+    for (const c of proto.clips) A[c.name] = mixer.clipAction(c);
+    return { obj: turn, mixer, A }; }
   function load(cb) {
-    const give = () => { const turn = rig(proto.turn), inner = turn.children[0].children[0], mixer = new THREE.AnimationMixer(inner), A = {};
-      for (const c of proto.clips) A[c.name] = mixer.clipAction(c);
-      cb({ obj: turn, mixer, A }); };
+    const give = () => { const m = SPARE.pop() || mk(); cheapObj(m.obj); cb(m); };
     if (proto) { Promise.resolve().then(give); return; }
     if (protoWait) { protoWait.push(give); return; }
     protoWait = [give];
@@ -9932,12 +10061,18 @@ const HER = (() => {
     if (gap < 0.2 && !camSees(o.x, o.y + 0.9, o.z, 1.6)) gap = 0.2;
     if (h.mixT >= gap || h.state === 'force') { h.mixer.update(h.mixT); h.mixT = 0; }
   }
-  function spawnAt(x, z) {
+  let gen = 0;   // a restart while she is still loading must not leave an extra one of her behind
+  function spawnAt(x, z, first) {
+    const g0 = gen;
     load(m => {
+      if (g0 !== gen) { HER.pending = false; if (SPARE.length < 2) SPARE.push(m); return; }
       const h = { obj: m.obj, mixer: m.mixer, A: m.A, pos: new THREE.Vector3(x, 0, z), vel: V(), yaw: 0, state: 'wander', D: new Uint16Array(NAV.N * NAV.N), dT: 0, goal: -1, goalK: -1,
         lkp: V(), seeT: 0, lostT: 0, knowT: 0, sT: 0, stunT: 0, act: null, bang: null, bangT: 0, hitT: 0, stuck: 0, lastD: 65535, lungeT: 0, lungeCd: 0, step: 0, growlT: 2 + Math.random() * 3, id: list.length, sees: false };
       h.pos.y = floorAt(x, z, NAV.G[NAV.idx(x, z)] + 0.3); scene.add(h.obj); h.blob = blob(0.42); play(h, 'idle'); list.push(h); HER.pending = false;
-      h.state = 'search'; h.lkp.set(P.pos.x + (Math.random() - 0.5) * 6, P.pos.y, P.pos.z + (Math.random() - 0.5) * 6); sfx.growl && sfx.growl(0.6, h);   // she comes looking straight away
+      // the start of a game: she is a long way off, pottering about well away from you and humming to herself (you hear her);
+      // after a while she starts drifting your way. the second one, later on, comes looking straight away
+      if (first) { h.giveT = 16; if (sfx.hum) sfx.hum(0.3); }
+      else { h.state = 'search'; h.lkp.set(P.pos.x + (Math.random() - 0.5) * 6, P.pos.y, P.pos.z + (Math.random() - 0.5) * 6); sfx.growl && sfx.growl(0.6, h); }
     });
   }
   function play(h, name, fade = 0.3, once = false) {
@@ -9947,9 +10082,10 @@ const HER = (() => {
   }
   // somewhere she can stand, `far` metres or so of walking from the player, and out of sight
   let spotD = null;
+  const FLOW_SLICE = IS_TOUCH ? 7000 : 30000;   // squares of her path map per frame (a whole one can be 200k+)
   function spotFar(from, min, max) {
     const D = spotD || (spotD = new Uint16Array(NAV.N * NAV.N)), k0 = nearestWalk(from.x, from.z, 6); if (k0 < 0) return null;
-    NAV.flow(D, [[k0, 0]], -1, 90000);
+    { const st = NAV.flowStart(D, [[k0, 0]], -1); st.maxC = max * 4 + 4; NAV.flowRun(st, 90000); }
     const cand = [];
     for (let k = 0; k < D.length; k += 7) if (D[k] < 65535 && D[k] >= min * 4 && D[k] <= max * 4) cand.push(k);
     if (!cand.length) return null;
@@ -10119,12 +10255,16 @@ const HER = (() => {
       let tx = null, tz = null, sp = walkSp, arrive = 0.6;
       const goTo = (x, z, key, R = 3) => {   // flow toward (x, z), recomputed when it changes or now and then
         h.dT -= dt;
-        if (h.goalK !== key || h.dT <= 0 || h.doorsV !== HER.doorsV) {
+        if (!h.FS && (h.goalK !== key || h.dT <= 0 || h.doorsV !== HER.doorsV)) {
+          const first = h.goal < 0 || h.goalK !== key && h.D[NAV.idx(h.pos.x, h.pos.z)] === 65535;
           h.goalK = key; h.dT = h.state === 'chase' ? 0.3 : 1.2; h.doorsV = HER.doorsV;
           const k = nearestWalk(x, z, R), me = NAV.idx(h.pos.x, h.pos.z);
           if (k < 0) { h.goal = -1; return false; }
-          NAV.flow(h.D, [[k, 0]], me); h.goal = k;
+          h.D2 = h.D2 || new Uint16Array(NAV.N * NAV.N);
+          h.FS = NAV.flowStart(h.D2, [[k, 0]], me); h.FS.k = k;
+          if (first) h.FS.slice = 1e9;   // (nothing to follow yet: all of it now)
         }
+        if (h.FS && NAV.flowRun(h.FS, h.FS.slice || FLOW_SLICE)) { const t = h.D; h.D = h.D2; h.D2 = t; h.goal = h.FS.k; h.FS = null; }
         return h.goal >= 0;
       };
       if (h.state === 'stun') {
@@ -10273,10 +10413,13 @@ const HER = (() => {
   }
   return {
     list, uExtra: { value: 0 }, danger: 0, doorsV: 0, slow: 0,
-    init() { const o = inFoot(P.pos.x, P.pos.z) ? new THREE.Vector3(0, 0, 0) : P.pos; const s = spotFar(o, 18, 26) || spotFar(o, 12, 36) || spotFar(o, 8, 55) || { x: 20, z: 20 }; spawnAt(s.x, s.z); },
+    init() { const o = inFoot(P.pos.x, P.pos.z) ? new THREE.Vector3(0, 0, 0) : P.pos; const s = spotFar(o, 32, 44) || spotFar(o, 22, 50) || spotFar(o, 12, 55) || { x: 20, z: 20 }; spawnAt(s.x, s.z, !NET.client); },
     second() { if (list.length >= 2 || HER.pending) return; const s = spotFar(P.pos, 22, 32) || spotFar(P.pos, 14, 40); if (s) { HER.pending = true; spawnAt(s.x, s.z); } },
     update, shift(ax, az) { for (const h of list) { h.pos.x += ax; h.pos.z += az; } for (const n of HEAR.list) { n.x += ax; n.z += az; } },
-    reset() { for (const h of list) { scene.remove(h.obj); scene.remove(h.blob); } list.length = 0; HER.danger = 0; HER.pending = false; },
+    reset() { gen++; for (const h of list) h.FS = null; for (const h of list) { scene.remove(h.obj); scene.remove(h.blob); if (IS_TOUCH && SPARE.length < 2) { h.mixer.stopAllAction(); SPARE.push({ obj: h.obj, mixer: h.mixer, A: h.A }); } } list.length = 0; HER.danger = 0; HER.pending = false; },
+    warm() { if (SPARE.length) return; load(m => { SPARE.push(m, mk());
+      for (const s of SPARE) { const a = s.A.idle || Object.values(s.A)[0]; if (a) { a.play(); s.mixer.update(0); a.stop(); } }
+      gpuWarm(SPARE.map(s => s.obj), false); }); },
     // on a friend's screen: she is wherever the host says, doing what the host says
     mirror(dt) {
       const sn = NET.herSnap; if (!sn) return;
@@ -10307,9 +10450,257 @@ const HER = (() => {
 
 // ---------- telling you things
 let sayT = null;
-function say(t) { if (!t) return; const el = $('msg'); el.textContent = t; el.style.opacity = 1; clearTimeout(sayT); sayT = setTimeout(() => { el.style.opacity = 0; }, 3600); }
+// ---------- for someone new, and for everyone's eyes, ears and thumbs: a hint the first time each thing comes up (once, kept on this
+// device), captions for the sounds that matter, text size, clearer markers, fewer flashes, the touch layout and the keys. Per frame
+// this is a few comparisons; the page is only written to when something changes.
+let sayAt = -99;
+const UX = (() => {
+  const OB = !TEST || /[?&]onboard/.test(location.search);   // (the tests play without the hints, unless asked)
+  const LS = 'elsewhere-hints', root = document.documentElement;
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { }
+  if (!seen.did) seen.did = {};
+  const keep = () => { try { localStorage.setItem(LS, JSON.stringify(seen)); } catch (e) { } };
+  const A = { tz: 1, hc: false, cap: false, nofl: false, lefty: false, bs: 1, bo: 1, hints: true, keys: {} };
+  const rm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---- keys. Each action has its key as it came; moving one means the new key presses the old one, as far as the game knows
+  const ACT = [['fwd', 'KeyW', 'walk forward'], ['left', 'KeyA', 'walk left'], ['back', 'KeyS', 'walk back'], ['right', 'KeyD', 'walk right'], ['run', 'ShiftLeft', 'gallop'],
+    ['jump', 'Space', 'jump, swim up, bite free'], ['dive', 'KeyC', 'dive'], ['use', 'KeyE', 'use: doors, valves, lockers'], ['duck', 'KeyQ', 'throw a duck'], ['mark', 'KeyH', 'markers on and off']];
+  const DEF = {}; for (const [a, d] of ACT) DEF[a] = d;
+  let MAP = {}, moved = false;
+  function remap() {
+    MAP = {}; moved = false;
+    for (const [a, d] of ACT) { const b = A.keys[a]; if (b && b !== d) { moved = true; MAP[d] = '_' + d; if (a === 'run') MAP.ShiftRight = '_'; if (a === 'dive') MAP.ControlLeft = '_'; } }
+    for (const [a, d] of ACT) { const b = A.keys[a]; if (b && b !== d) MAP[b] = d; }
+  }
+  const code = c => MAP[c] || c;
+  const NAMES = { Space: 'space', ShiftLeft: 'shift', ShiftRight: 'right shift', ControlLeft: 'ctrl', ControlRight: 'right ctrl', AltLeft: 'alt', AltRight: 'right alt', MetaLeft: 'cmd', MetaRight: 'right cmd',
+    ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Tab: 'tab', CapsLock: 'caps lock', Enter: 'enter', Backspace: 'backspace', Backquote: '`', Minus: '-', Equal: '=',
+    BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', IntlBackslash: '\\' };
+  const nm = c => NAMES[c] || (/^Key./.test(c) ? c.slice(3) : /^Digit./.test(c) ? c.slice(5) : c.replace(/^Numpad/, 'num ').toLowerCase());
+  const TN = { jump: 'JUMP', use: 'USE', dive: 'DIVE', duck: 'DUCK', mark: 'MARK' };
+  // the name on a key cap in a prompt: the button on a phone, whatever key does it on a keyboard
+  const K = a => TOUCH.on ? TN[a] || '' : a === 'jump' && !A.keys.jump ? '␣' : nm(A.keys[a] || DEF[a]);
+  const sub = s => TOUCH.on ? s.replace('(C)', '(DIVE)').replace('hold E', 'hold USE') : moved ? s.replace('(C)', `(${K('dive')})`).replace('hold E', `hold ${K('use')}`) : s;
+
+  // ---- settings (kept with the rest, in the UI's SET)
+  function apply(S) {
+    for (const k in A) if (S[k] !== undefined) A[k] = S[k];
+    if (!S.keys || typeof S.keys !== 'object') S.keys = {}; A.keys = S.keys;
+    root.style.setProperty('--tz', A.tz); root.style.setProperty('--bs', A.bs); root.style.setProperty('--bo', A.bo);
+    root.classList.toggle('hc', !!A.hc); root.classList.toggle('lefty', !!A.lefty); root.classList.toggle('nofl', !!A.nofl);
+    remap(); if (!A.cap) { capL.length = 0; capV++; }
+    if (!A.hints) Q.length = 0;
+  }
+
+  // ---- captions: what a sound was and roughly where, in brackets, for a few seconds. Skipped when a line on screen already says it
+  const capL = [], pend = [], cd = {}; let capV = 0, capW = 0, capEl = null, capBox = null, capVis = -1;
+  function cap(t, k, gap) { if (!A.cap || !playing || GAME.over) return; if ((cd[k] || -99) > time) return; cd[k] = time + gap; pend.push(t); }
+  function where(x, y, z) {
+    const dx = wrapP(x - P.pos.x), dz = wrapP(z - P.pos.z), dy = y - P.pos.y, d = Math.hypot(dx, dz), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+    const f = -dx * sy - dz * cy, r = dx * cy - dz * sy, a = Math.abs(Math.atan2(r, f));
+    const side = dy > 2.4 ? 'above you' : dy < -2.4 ? 'below you' : a < 0.62 ? 'ahead' : a > 2.3 ? 'behind you' : r > 0 ? 'to your right' : 'to your left';
+    return (d < 7 ? 'close ' : d > 28 ? 'far off ' : '') + (side === 'ahead' && d < 7 ? 'by, ahead' : side);
+  }
+  // listening in on the sound module from outside it: the same call goes through, a caption may come of it
+  const wrap = (k, f) => { const o = sfx[k]; if (typeof o !== 'function') return; sfx[k] = function (a, b) { if (A.cap) { try { f(a, b); } catch (e) { } } return o.call(this, a, b); }; };
+  const her = h => h && h.pos && !P.locker;
+  wrap('growl', (v, h) => { if (her(h) && v >= 0.4) cap(`[a growl, ${where(h.pos.x, h.pos.y, h.pos.z)}]`, 'growl', 8); });
+  wrap('thud', (d, h) => { if (her(h) && d < 14) cap(`[heavy footsteps, ${where(h.pos.x, h.pos.y, h.pos.z)}]`, 'thud', 10); });
+  wrap('sting', () => cap('[a sharp chord. she has seen you]', 'sting', 6));
+  wrap('bang', (k, v) => { if (P.inDuct && v <= 0.13) return; cap(v >= 0.5 ? '[banging, very close]' : v >= 0.2 ? '[a bang, not far]' : '[a door bangs, far away]', 'bang', 5); });
+  wrap('whistle', v => cap(v < 0.3 ? '[a whistle, far off]' : '[a lifeguard\'s whistle]', 'whistle', 5));
+  wrap('hum', () => cap('[humming, far away]', 'hum', 25));
+  wrap('phone', (v, p) => cap(`[a phone ringing${p && p.x != null ? ', ' + where(p.x, p.y || P.pos.y, p.z) : ''}]`, 'phone', 9));
+  wrap('beep', v => { if (v >= 1) cap('[beeping, right next to you]', 'beep', 6); });
+  wrap('honk', v => cap(v < 0.5 ? '[a honk, across the water]' : '[a honk, very close]', 'honk', 6));
+  wrap('squeak', v => cap(v < 0.3 ? '[a duck squeaks, far off]' : '[a squeak]', 'squeak', 4));
+  wrap('unlock', () => cap('[a heavy lock clicks open]', 'unlock', 5));
+  wrap('valve', v => { if (v < 0.6) cap('[the pipes knock]', 'valve', 8); });
+  wrap('gurgle', () => cap('[a long, deep gurgle]', 'gurgle', 5));
+  { const o = sfx.heart; let hi = false; if (typeof o === 'function') sfx.heart = function (l) { if (A.cap) { const h = l > 0.6; if (h && !hi) cap('[your heart, thumping]', 'heart', 15); hi = h; } return o.call(this, l); }; }
+  function capTick() {
+    if (pend.length) { if (sayAt !== time) for (let i = 0; i < pend.length; i++) { const t = pend[i], old = capL.find(c => c.t === t); if (old) old.until = time + 3.4; else { capL.push({ t, until: time + 3.4 }); capV++; } } pend.length = 0; }
+    while (capL.length > 3 || (capL.length && capL[0].until < time)) { capL.shift(); capV++; }
+    const vis = playing && !GAME.over && capL.length ? 1 : 0;
+    if (capV !== capW) { capW = capV; if (!capEl) capEl = $('cap'); capEl.innerHTML = capL.map(c => `<div>${c.t}</div>`).join(''); capBox = null;
+      if (capL.length) { capEl.style.opacity = 1; const r = capEl.getBoundingClientRect(); capBox = [r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]; capVis = 1; } }
+    if (capEl && capVis !== vis) { capVis = vis; capEl.style.opacity = vis; if (!vis) capBox = null; }
+  }
+
+  // ---- the hints: each one once, when it first matters, in the subtitle line; never on top of something being said, never mid-chase
+  const TIP = {
+    move: () => TOUCH.on ? 'left thumb walks, right thumb looks. push the stick right out to gallop' : `<b>${K('fwd')} ${K('left')} ${K('back')} ${K('right')}</b>walk &nbsp; <b>${K('run')}</b>gallop &nbsp; the mouse looks round`,
+    goal: () => 'two ways out. four red valves and a brass key open the door. or five rubber ducks, and the plug in the deepest pool',
+    seen: () => 'she has seen you. run. shut a door behind you, or hide somewhere she won\'t fit',
+    water: () => `<b>${K('dive')}</b>dives. under the water she can't see you. the monkey still needs air`,
+    locker: () => 'a locker, left ajar. get in and she can\'t grab you. she can wait, though',
+    vent: () => 'a vent. she is far too big for the ducts. she is not too big to listen',
+    pipe: () => 'a drainpipe. walk into it to climb. she climbs too, eventually',
+    valve: () => `<b>${TOUCH.on ? 'USE' : K('use')}</b>hold it. one of four. each valve lights a lamp over the way out`,
+    doors: () => 'doors slow her down. she can open them. it just takes her a while',
+    duck: () => `<b>${K('duck')}</b>throws a duck. she goes to look where it lands. it would be rude not to`,
+    found: () => 'that one is kept. pause, then found things',
+  };
+  const Q = []; let tipAt = -99, tipId = null; const tries = {};
+  function want(id, urgent) { if (!OB || !A.hints || seen[id] || Q.includes(id)) return; if (urgent) Q.unshift(id); else Q.push(id); }
+  function tipTick() {
+    if (tipId && sayAt > tipAt && time - tipAt < 2.5) { if ((tries[tipId] = (tries[tipId] || 0) + 1) < 3) { delete seen[tipId]; Q.unshift(tipId); } tipId = null; }   // talked over: again later
+    else if (tipId && time - tipAt >= 2.5) tipId = null;
+    if (!Q.length || !OB || !A.hints || GAME.over || !playing || P.dead || WORLD.S.struggle) return;
+    const id = Q[0], urgent = id === 'seen';
+    if (urgent ? time - sayAt < 0.6 : time - sayAt < 3.6 || time - tipAt < 8 || HER.danger > 0.35 || introT >= 0) return;
+    Q.shift(); const el = $('msg'), h = TIP[id]();
+    el.innerHTML = `<i class="tq"></i>${h}`; el.style.opacity = 1; seen[id] = 1; keep(); tipAt = time + 1e-6; tipId = id;
+    clearTimeout(sayT); sayT = setTimeout(() => { el.style.opacity = 0; }, Math.min(7000, 3400 + h.replace(/<[^>]+>/g, '').length * 30));
+    if (id === 'goal') { const hd = $('hud'); if (hd && hd.animate) hd.animate([{ boxShadow: '0 0 0 0 rgba(143,214,204,0)' }, { boxShadow: '0 0 0 3px rgba(143,214,204,.55)', offset: 0.35 }, { boxShadow: '0 0 0 0 rgba(143,214,204,0)' }], { duration: 1500, iterations: 2, easing: 'ease-in-out' }); }
+  }
+  const lab = a => a ? (typeof a.label === 'function' ? a.label() : a.label) || '' : '';
+  let foundN0 = -1;
+  function watch() {
+    const f = lab(focus), W = WORLD.S, d = seen.did; let dirty = false;
+    const did = k => { if (!d[k]) { d[k] = 1; dirty = true; } };
+    if (P.locker) did('locker'); if (P.inDuct) did('duct'); if (P.under) did('dive'); if (P.climb && P.perched) did('pipe'); if (W.thrown && W.thrown.length) did('duck');
+    if (dirty) keep();
+    if (!OB || !A.hints) return;
+    if (FEEL.spot > 0.5) want('seen', true);
+    if ((P.swim || P.under) && !P.locker) want('water');
+    if (f === 'hide in the locker') want('locker');
+    if (f === 'hold to turn the valve') want('valve');
+    if (f === 'open the door' || f === 'open the front door') want('doors');
+    if (W.carry > 0) want('duck');
+    const n = haveN(); if (foundN0 < 0) foundN0 = n; else if (n > foundN0) want('found');
+    if (!(seen.vent && seen.pipe)) for (let i = 0; i < LADDERS.length; i++) { const l = LADDERS[i]; if (!l.duct && !l.pipe) continue;
+      if (Math.abs(wrapP((l.x1 + l.x2) / 2 - P.pos.x)) < 2.2 && Math.abs(wrapP((l.z1 + l.z2) / 2 - P.pos.z)) < 2.2 && Math.abs(l.y1 - P.pos.y) < 1.2) want(l.duct ? 'vent' : 'pipe'); }
+  }
+
+  // ---- the first time on this device: the camera comes round to find the monkey, and one line
+  let introT = -1, intEl = null, y0 = 0; const DUR = 4.2;
+  const _o = new THREE.Vector3(), _hd = new THREE.Vector3(), _pF = new THREE.Vector3(), _qF = new THREE.Quaternion(), _q0 = new THREE.Quaternion(), _m4 = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0);
+  function begin() {
+    foundN0 = -1;
+    if (!OB || !A.hints) return false;
+    want('move'); want('goal');
+    if (!seen.intro && !NET.on) {
+      seen.intro = 1; keep(); introT = 0; y0 = P.yaw;
+      intEl = $('intro'); if (intEl) { intEl.innerHTML = '<small>elsewhere</small>this is you. small, a bit damp, and nowhere near the way out'; intEl.classList.add('on'); }
+    }
+    return !seen.goal;   // (the goal is about to be told properly: no need for the usual line)
+  }
+  function cam(dt) {
+    if (introT < 0) return;
+    introT += dt;
+    if (introT < DUR - 0.6 && (P.speed > 0.4 || Math.abs(wrapA(P.yaw - y0)) > 0.12 || KEYS.Space)) introT = DUR - 0.6;   // any move or look: it hurries along
+    if (intEl && introT > DUR - 0.9 && intEl.classList.contains('on')) intEl.classList.remove('on');
+    if (introT >= DUR) { introT = -1; return; }
+    const e = introT / DUR, k = e * e * (3 - 2 * e);
+    _pF.copy(camera.position); _qF.copy(camera.quaternion);
+    _hd.set(P.pos.x, P.pos.y + 0.42, P.pos.z); _o.subVectors(_pF, _hd);
+    _o.applyAxisAngle(_up, (1 - k) * 2.5).multiplyScalar(0.55 + 0.45 * k); _o.y += (1 - k) * 0.15;
+    _pF.addVectors(_hd, _o); const t = camHit(_hd, _pF); if (t < 1) _pF.lerpVectors(_hd, _pF, Math.max(0.2, t - 0.08));
+    _m4.lookAt(_pF, _hd, _up); _q0.setFromRotationMatrix(_m4);
+    camera.position.copy(_pF); camera.quaternion.copy(_q0).slerp(_qF, k * k);
+  }
+
+  // ---- how it ended: where she found you, and a thought for next time
+  function place() {
+    const [k, n] = placeName(), s = !n ? 'the pool rooms' : n === 'Staff Only' ? 'the staff room' : n.toLowerCase();
+    const at = k === 'inside' ? `at home, in the ${s}` : `in ${s}`;
+    if (P.climb) return `she pulled you off a drainpipe ${at}`;
+    if (P.under) return `she found you under the water, ${at}`;
+    if (P.swim) return `she found you in the water, ${at}`;
+    return `she found you ${at}`;
+  }
+  const NEXT = [['locker', 'next time: a locker left ajar is safe. she can\'t grab you in one'], ['dive', 'next time: dive. under the water, she can\'t see you'],
+    ['duct', 'next time: crawl into a vent. she is far too big for it'], ['pipe', 'next time: climb a drainpipe. she is very slow on those'], ['duck', 'next time: throw a duck. she will go and look']];
+  function endNote(won) {
+    const n = haveN(), fresh = foundN0 >= 0 ? n - foundN0 : 0;
+    if (fresh > 0) return `you found ${fresh === 1 ? 'one new thing' : fresh + ' new things'}. ${fresh === 1 ? 'it is' : 'they are'} in found things`;
+    if (won) return '';
+    const t = NEXT.find(([k]) => !seen.did[k] && (k !== 'duck' || WORLD.S.ducks > 0)); return t ? t[1] : '';
+  }
+
+  // ---- found things: how many, on the menu, and whether any are new since you last looked
+  const haveN = () => { try { return Object.keys(FINDS.CARD).filter(i => FINDS.got.c[i]).length + Object.keys(FINDS.HON).filter(i => FINDS.got.h[i]).length; } catch (e) { return 0; } };
+  const totN = () => { try { return Object.keys(FINDS.CARD).length + Object.keys(FINDS.HON).length; } catch (e) { return 0; } };
+  function badge() {
+    const h = haveN(), t = totN();
+    for (const b of document.querySelectorAll('#menu .mi[data-go=found]')) { let s = b.querySelector('small.fc'); if (!s) { s = document.createElement('small'); s.className = 'fc'; b.appendChild(s); }
+      s.textContent = h ? `${h} of ${t}` : ''; b.classList.toggle('new', h > (seen.fs || 0)); }
+  }
+
+  // ---- the settings rows that are this module's
+  let SETR = null, saveR = null, applyR = null, wait = null;
+  function seg(id, k, opts) {
+    const el = $(id); if (!el) return;
+    el.innerHTML = opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${+SETR[k] === v ? 'on' : ''}">${l}</button>`).join('');
+    for (const b of el.querySelectorAll('button')) b.onclick = () => { sfx.click(); SETR[k] = +b.dataset.v; applyR(); saveR(); seg(id, k, opts); if (!TOUCH.on) el.querySelector(`[data-v="${b.dataset.v}"]`).focus(); };
+  }
+  const TZ = [[1, 'normal'], [1.2, 'large'], [1.4, 'larger']], BS = [[0.85, 'small'], [1, 'normal'], [1.2, 'large']];
+  const fill = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
+  function sync() {
+    if (!SETR) return;
+    for (const [id, k] of [['hintsOn', 'hints'], ['hcOn', 'hc'], ['capOn', 'cap'], ['noflOn', 'nofl'], ['leftyOn', 'lefty']]) { const e = $(id); if (e) e.checked = !!SETR[k]; }
+    seg('tzSeg', 'tz', TZ); seg('bsSeg', 'bs', BS);
+    const bo = $('bo'); if (bo) { bo.value = SETR.bo; $('boV').textContent = Math.round(SETR.bo * 100); fill(bo); }
+    drawKeys();
+  }
+  function bind(S, save, applyAll) {
+    SETR = S; saveR = save; applyR = applyAll;
+    for (const [id, k] of [['hintsOn', 'hints'], ['hcOn', 'hc'], ['capOn', 'cap'], ['noflOn', 'nofl'], ['leftyOn', 'lefty']]) { const e = $(id); if (e) e.addEventListener('change', () => { S[k] = e.checked; sfx.click(); applyAll(); save(); }); }
+    const bo = $('bo'); if (bo) bo.addEventListener('input', () => { S.bo = +bo.value; $('boV').textContent = Math.round(S.bo * 100); fill(bo); applyAll(); save(); });
+    const ag = $('hintsAgain'); if (ag) ag.onclick = () => { sfx.click(); for (const k in seen) if (k !== 'did' && k !== 'fs') delete seen[k]; keep(); S.hints = true; save(); applyAll(); sync(); ag.textContent = 'they will start again'; setTimeout(() => { ag.textContent = 'show them again'; }, 2200); };
+    if (TOUCH.on) for (const e of document.querySelectorAll('#menu .kbd-only')) e.style.display = 'none'; else for (const e of document.querySelectorAll('#menu .touch-only')) e.style.display = 'none';
+  }
+  function drawKeys() {
+    const el = $('keyMap'); if (!el || TOUCH.on || !SETR) return;
+    el.innerHTML = ACT.map(([a, d, l]) => `<div class="set"><span>${l}</span><button type="button" class="btn sm kc${wait === a ? ' wait' : ''}" data-a="${a}">${wait === a ? 'press a key' : nm(A.keys[a] || d)}</button></div>`).join('')
+      + `<div class="set"><span>${moved ? 'some keys have moved' : 'the keys are as they came'}</span><button type="button" class="btn sm" id="kReset"${moved ? '' : ' disabled'}>put them back</button></div>`;
+    for (const b of el.querySelectorAll('.kc')) b.onclick = () => { sfx.click(); wait = wait === b.dataset.a ? null : b.dataset.a; drawKeys(); const n = el.querySelector(`[data-a="${b.dataset.a}"]`); if (n) n.focus(); };
+    $('kReset').onclick = () => { sfx.click(); for (const k in A.keys) delete A.keys[k]; wait = null; applyR(); saveR(); drawKeys(); };
+  }
+  function assign(a, c) {
+    const cur = k => A.keys[k] || DEF[k], was = cur(a), o = ACT.find(([b]) => b !== a && cur(b) === c);
+    A.keys[a] = c; if (o) A.keys[o[0]] = was;   // taken: the two swap
+    for (const [b, d] of ACT) if (A.keys[b] === d) delete A.keys[b];
+    applyR(); saveR();
+  }
+  // a key being chosen: this sees the press before the menu does (escape: never mind)
+  addEventListener('keydown', e => {
+    if (!wait) return; e.preventDefault(); e.stopImmediatePropagation(); const a = wait; wait = null;
+    if (e.code !== 'Escape' && e.code && !/^(F\d+|Meta|OS|ContextMenu)/.test(e.code)) { assign(a, e.code); sfx.click(); }
+    drawKeys(); const n = document.querySelector(`#keyMap [data-a="${a}"]`); if (n) n.focus({ preventScroll: true });
+  }, true);
+  // the how-to-play list shows whatever the keys are now
+  function keycaps() {
+    const T = { W: 'fwd', A: 'left', S: 'back', D: 'right', shift: 'run', space: 'jump', C: 'dive', E: 'use', Q: 'duck', H: 'mark' };
+    for (const k of document.querySelectorAll('#menu .keys.kb kbd')) { if (k.dataset.a === undefined) k.dataset.a = T[k.textContent] || ''; const a = k.dataset.a; if (a) k.textContent = nm(A.keys[a] || DEF[a]); }
+  }
+  function screen(n) {
+    try {
+      if (n === 'title' || n === 'pause') badge();
+      if (n === 'found') { seen.fs = haveN(); keep(); badge(); }
+      if (n === 'howto') keycaps();
+      if (n === 'settings') sync();
+    } catch (e) { }
+  }
+
+  // ---- every frame: the captions; four times a second: the hints
+  let acc = 0;
+  function update(dt) {
+    capTick();
+    if ((acc += dt) < 0.25) return; acc = 0;
+    if (!started || !playing || GAME.over) return;
+    watch(); tipTick();
+  }
+  // the parts of the screen that are in use, for the markers to keep clear of
+  function taken(L) { if (capBox) L.push(capBox); if (introT >= 0 && intEl) { const W = innerWidth, H = innerHeight; L.push([W * 0.08, H * 0.66 - 40 * A.tz, W * 0.92, H * 0.66 + 40 * A.tz]); } }
+  const MKS = { valve: ' sv', 'the key': ' sk', duck: ' sd', 'the way out': ' sx', 'the plug': ' sg' };
+  return { apply, bind, screen, update, cam, begin, place, endNote, taken, code, sub, K, MKS, rm, get tz() { return A.tz; }, get bs() { return TOUCH.on ? A.bs : 1; }, get lefty() { return !!A.lefty && TOUCH.on; }, get nofl() { return A.nofl; }, get intro() { return introT >= 0; }, seen: () => seen };
+})();
+function say(t) { if (!t) return; const el = $('msg'); el.textContent = t; sayAt = time; el.style.opacity = 1; clearTimeout(sayT); sayT = setTimeout(() => { el.style.opacity = 0; }, 3600); }
 let flashCol = null, flashWas = null;
-function flash(col, k) { flashCol = col; const el = $('flash'); el.style.background = col; flashT = Math.max(flashT, k); }
+function flash(col, k) { if (UX.nofl) k *= 0.22; flashCol = col; const el = $('flash'); el.style.background = col; flashT = Math.max(flashT, k); }
 function hurt() { const el = $('lives'); el.innerHTML = '<i></i>'.repeat(Math.max(0, P.lives)) + '<i class="gone"></i>'.repeat(Math.max(0, 3 - P.lives)); }
 
 // ---------- the game: playing, caught, out
@@ -10333,11 +10724,11 @@ const GAME = {
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function end(a, b) {
   const S = WORLD.S, won = GAME.won, el = $('end'), again = $('endAgain');
-  $('endK').textContent = won ? (a === 'down the drain' ? 'the other way out' : a === 'clocked out' ? 'the third way out' : 'escaped') : 'caught'; $('endA').textContent = a; $('endB').textContent = b;
+  $('endK').textContent = won ? (a === 'down the drain' ? 'the other way out' : a === 'clocked out' ? 'the third way out' : 'escaped') : NET.on ? 'caught' : UX.place(); $('endA').textContent = a; $('endB').textContent = b;
   const st = [[clock(time - P.t0), 'time'], [`${S.valves}/4`, 'valves'], [S.key ? 'yes' : 'no', 'the key'], [`${S.ducks}/${NDUCK}`, 'ducks']]; if (won) st.push([P.lives, P.lives === 1 ? 'life left' : 'lives left']);
   $('endS').innerHTML = st.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   el.classList.toggle('lost', !won); el.classList.toggle('won', won); $('hud').style.opacity = 0; $('msg').style.opacity = 0; again.style.display = NET.client ? 'none' : ''; again.disabled = true; setTimeout(() => { again.disabled = false; if (!TOUCH.on && GAME.over) again.focus({ preventScroll: true }); }, 1100);
-  $('endNote').textContent = NET.client ? 'the host can start another round' : NET.host ? 'playing again brings everyone back to the house' : '';
+  $('endNote').textContent = NET.client ? 'the host can start another round' : NET.host ? 'playing again brings everyone back to the house' : UX.endNote(won);
   el.classList.add('on'); menu.classList.add('gone'); playing = false; if (document.exitPointerLock) document.exitPointerLock(); }
 
 // ---------- using things: whatever is in the middle of the view and within reach of the monkey
@@ -10359,9 +10750,9 @@ function look() {
   focus = a;
   const hint = $('hint'), cross = $('cross');
   const put = (h, o) => { if (h != null && hint._h !== h) { hint._h = h; hint.innerHTML = h; } if (hint._o !== o) { hint._o = o; hint.style.opacity = o; } if (cross._hot !== !!a) { cross._hot = !!a; cross.classList.toggle('hot', !!a); } };
-  if (a) put(`<b>${TOUCH.on ? 'USE' : 'E'}</b>${typeof a.label === 'function' ? a.label() : a.label}`, 1);
-  else if (P.climb) put(TOUCH.on ? `pull back to climb down &nbsp; <b>JUMP</b>let go` : `<b>S</b>climb down &nbsp; <b>␣</b>let go`, 0.8);
-  else if (P.under && P.breath < 0.5) put(`<b>${TOUCH.on ? 'JUMP' : '␣'}</b>swim up`, 0.8);
+  if (a) put(`<b>${UX.K('use')}</b>${typeof a.label === 'function' ? a.label() : a.label}`, 1);
+  else if (P.climb) put(TOUCH.on ? `pull back to climb down &nbsp; <b>JUMP</b>let go` : `<b>${UX.K('back')}</b>climb down &nbsp; <b>${UX.K('jump')}</b>let go`, 0.8);
+  else if (P.under && P.breath < 0.5) put(`<b>${UX.K('jump')}</b>swim up`, 0.8);
   else put(null, 0);
 }
 const use = () => { if (focus) focus.fn(); };
@@ -10382,7 +10773,7 @@ function updateName(dt) {
 }
 
 // ---------- input
-addEventListener('keydown', e => { if (e.code === 'Space') e.preventDefault(); keyDown(e.code, e.repeat); });
+addEventListener('keydown', e => { if (e.code === 'Space') e.preventDefault(); keyDown(UX.code(e.code), e.repeat); });
 function keyDown(code, repeat) {
   KEYS[code] = true; const e = { code }; if (code === 'KeyE' && playing && !repeat) { if (P.locker) WORLD.leaveLocker(); else use(); }
   if (!playing || repeat) return;
@@ -10391,7 +10782,7 @@ function keyDown(code, repeat) {
   if (e.code === 'KeyP') { say(pickR(WORLD.J.marco)); HEAR.noise(P.pos, 6); }
   if (e.code === 'KeyH' && playing) MARK.toggle();
 }
-addEventListener('keyup', e => { KEYS[e.code] = false; });
+addEventListener('keyup', e => { KEYS[UX.code(e.code)] = false; });
 addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
 addEventListener('mousemove', e => { if (!playing) return; P.yaw -= e.movementX * 0.0022 * sens; P.pitch = clamp(P.pitch - e.movementY * 0.0022 * sens * invY, -1.35, 0.75); });
 addEventListener('mousedown', e => { if (playing && e.button === 0) use(); });
@@ -10424,7 +10815,7 @@ const TOUCH = (() => {
     for (const t of e.changedTouches) {
       const b = t.target.closest && t.target.closest('[data-k]');
       if (b) { btn.set(t.identifier, b); b.classList.add('on'); press(b.dataset.k, true); continue; }
-      if (t.clientX < innerWidth * 0.42 && sId === null) { sId = t.identifier; sx = t.clientX; sy = t.clientY; base.style.transform = `translate(${sx}px,${sy}px)`; base.classList.add('on'); knob.style.transform = ''; }
+      if ((UX.lefty ? t.clientX > innerWidth * 0.58 : t.clientX < innerWidth * 0.42) && sId === null) { sId = t.identifier; sx = t.clientX; sy = t.clientY; base.style.transform = `translate(${sx}px,${sy}px)`; base.classList.add('on'); knob.style.transform = ''; }
       else if (lId === null) { lId = t.identifier; lx = t.clientX; ly = t.clientY; lT = e.timeStamp; }
     }
   }
@@ -10484,7 +10875,7 @@ const UI = (() => {
     if (n === 'pause') pauseInfo();
     if (n === 'friends') { friendsTick(); $('mpNote').style.display = started && !NET.on ? '' : 'none'; }
     if (n === 'settings') syncSettings();
-    if (n === 'found') FINDS.render();
+    if (n === 'found') FINDS.render(); UX.screen(n);
     if (!TOUCH.on) { const f = q('.mi, .back, .btn:not(:disabled)', scr(n)); if (f) f.focus({ preventScroll: true }); }
     const b = q('.body', scr(n)); if (b) b.scrollTop = 0;
   }
@@ -10512,12 +10903,9 @@ const UI = (() => {
   function play() {
     sfx.start(); if (GAME.over) return;
     if (TOUCH.on) { TOUCH.full(); enter(); return; }
-    // Start immediately. Pointer lock is only for convenient camera control; it must
-    // never be a requirement for keyboard movement (some hosted browsers reject it).
-    enter();
     const c = renderer.domElement;
-    if (!c.requestPointerLock || lockFails >= 2) return;
-    try { const r = c.requestPointerLock(); if (r && r.catch) r.catch(lockFail); } catch (e) { lockFail(); }
+    if (!c.requestPointerLock || lockFails >= 2) { enter(); return; }   // no mouse lock to be had: play with the cursor loose
+    try { const r = c.requestPointerLock(); if (r && r.catch) r.catch(lockFail); } catch (e) { enter(); }
   }
   function lockFail() {
     if (document.pointerLockElement) return;
@@ -10535,10 +10923,7 @@ const UI = (() => {
   for (const b of qa('#menu [data-go]')) b.addEventListener('click', () => go(b.dataset.go));
   for (const b of qa('#menu .back')) b.addEventListener('click', () => { back(); });
   // keys typed into the menu stay in the menu (the game's own key handler swallows space, and would see WASD)
-  // Only swallow keys while a menu is actually visible. The focused Play button
-  // can remain inside this element after it fades out; swallowing events then
-  // prevents the game-level WASD handlers from ever seeing them.
-  for (const t of ['keydown', 'keyup']) menu.addEventListener(t, e => { if (vis()) e.stopPropagation(); });
+  for (const t of ['keydown', 'keyup']) menu.addEventListener(t, e => e.stopPropagation());
   addEventListener('keydown', e => {
     if (!vis()) {   // playing with the cursor loose: ESC still pauses
       if (e.key === 'Escape' && playing && !TOUCH.on && !document.pointerLockElement) { playing = false; for (const k in KEYS) KEYS[k] = false; menu.classList.remove('gone'); }
@@ -10569,7 +10954,7 @@ const UI = (() => {
     t.textContent = tips[k++ % tips.length]; setInterval(() => { if (vis() && cur === 'title') next(); }, 7000); }
 
   // ---- settings, kept on this device
-  const SET = Object.assign({ sens: 1, invY: false, snd: true, vol: 0.8, mus: 0.8, fx: 1, marks: true, q: '', calm: FEEL.calm, vib: true }, (() => { try { return JSON.parse(localStorage.getItem('elsewhere-settings')) || {}; } catch (e) { return {}; } })());
+  const SET = Object.assign({ sens: 1, invY: false, snd: true, vol: 0.8, mus: 0.8, fx: 1, marks: true, q: '', calm: FEEL.calm, vib: true, tz: 1, hc: false, cap: false, nofl: UX.rm, lefty: false, bs: 1, bo: 1, hints: true, keys: {} }, (() => { try { return JSON.parse(localStorage.getItem('elsewhere-settings')) || {}; } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem('elsewhere-settings', JSON.stringify(SET)); } catch (e) { } };
   const hasQ = () => { try { return typeof setQuality === 'function'; } catch (e) { return false; } };
   const qNow = () => { try { if (hasQ() && QUALITY && QUALITY.level) return QUALITY.level; } catch (e) { } return HQ ? 'high' : 'low'; };
@@ -10596,7 +10981,7 @@ const UI = (() => {
     $('mus').value = SET.mus; $('musV').textContent = Math.round(SET.mus * 100); $('fxv').value = SET.fx; $('fxvV').textContent = Math.round(SET.fx * 100);
     fill($('sens')); fill($('vol')); fill($('mus')); fill($('fxv')); drawSeg(); drawFSeg(); $('hq').checked = HQ;
   }
-  function applyAll() { sens = +SET.sens; invY = SET.invY ? -1 : 1; sfx.setOn(SET.snd); if (sfx.setVol) sfx.setVol(+SET.vol); if (sfx.setMix) sfx.setMix(+SET.mus, +SET.fx); FEEL.calm = !!SET.calm; FEEL.vib = !!SET.vib; }
+  function applyAll() { UX.apply(SET); sens = +SET.sens; invY = SET.invY ? -1 : 1; sfx.setOn(SET.snd); if (sfx.setVol) sfx.setVol(+SET.vol); if (sfx.setMix) sfx.setMix(+SET.mus, +SET.fx); FEEL.calm = !!SET.calm; FEEL.vib = !!SET.vib; }
   if (TOUCH.on) $('sensL').textContent = 'look speed'; else $('vibRow').style.display = 'none';
   $('calm').addEventListener('change', e => { SET.calm = e.target.checked; sfx.click(); applyAll(); save(); });
   $('vib').addEventListener('change', e => { SET.vib = e.target.checked; sfx.click(); applyAll(); save(); if (SET.vib) FEEL.hap(18, 9); });
@@ -10607,7 +10992,7 @@ const UI = (() => {
   $('invY').addEventListener('change', e => { SET.invY = e.target.checked; sfx.click(); applyAll(); save(); });
   $('snd').addEventListener('change', e => { SET.snd = e.target.checked; applyAll(); sfx.click(); save(); });
   $('mk').addEventListener('change', e => { SET.marks = e.target.checked; sfx.click(); if (MARK.set) MARK.set(SET.marks); save(); });
-  applyAll(); $('hq').checked = HQ;
+  applyAll(); $('hq').checked = HQ; UX.bind(SET, save, applyAll);
 
   // ---- playing with friends. Host: a room, a code, a list of who came, then start. Join: five boxes for the code
   const nm = $('mpName'), codeIn = $('mpCode'), boxes = $('mpBoxes'), st = $('mpStat');
@@ -10712,17 +11097,10 @@ const UI = (() => {
 })();
 function enter() {
   if (GAME.over) return;
-  if (!started) { started = true; P.t0 = time; MONK.group.visible = true; say(NET.on ? 'find your friends, then find the way out. the markers show where things are' : 'find the way out. shut the doors behind you. she can open them, it just takes her a while'); if (!NET.client) HER.init(); }
-  // The title's Play item receives focus when the menu opens. Release that focus
-  // when entering the game so keyboard input belongs to the game, not the hidden menu.
-  if (menu.contains(document.activeElement)) document.activeElement.blur();
+  if (!started) { started = true; P.t0 = time; MONK.group.visible = true; if (!UX.begin()) say(NET.on ? 'find your friends, then find the way out. the markers show where things are' : 'find the way out. shut the doors behind you. she can open them, it just takes her a while'); if (!NET.client) HER.init(); }
   playing = true; menu.classList.add('gone'); $('hud').style.opacity = 1;
 }
-let hadGamePointerLock = false;
-document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement === renderer.domElement) { hadGamePointerLock = true; enter(); }
-  else if (hadGamePointerLock) { hadGamePointerLock = false; playing = false; if (!GAME.over) menu.classList.remove('gone'); for (const k in KEYS) KEYS[k] = false; }
-});
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement === renderer.domElement) enter(); else { playing = false; if (!GAME.over) menu.classList.remove('gone'); for (const k in KEYS) KEYS[k] = false; } });
 addEventListener('resize', () => post.resize());
 
 // ---------- things to do out there, and other things that live in the pool rooms.
@@ -10765,7 +11143,7 @@ const WORLD = (() => {
   };
   const R = mkRng(9001), E = [], dyn = [];   // E: every placed thing (for wrapping)
   const S = { valves: 0, key: false, ducks: 0, carry: 0, unlocked: false, plugReady: false, bananas: 0, lifeguardsAwake: false, robots: [], birds: [], thrown: [], perchT: 0, shakeT: 0, struggle: null, hold: null, t: 0 };
-  const lift = m => { m.onBeforeCompile = sh => { sh.uniforms.uExtra = HER.uExtra; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uExtra;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uExtra * 0.9;'); }; return m; };
+  const lift = m => { m.userData.lift = 1; m.onBeforeCompile = sh => { sh.uniforms.uExtra = HER.uExtra; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uExtra;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uExtra * 0.9;'); }; return m; };
   const mat = (c, o = {}) => lift(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0, envMapIntensity: 0.35 }, o)));
   const M2 = { duck: mat('#ffcf2e', { roughness: 0.35 }), beak: mat('#ff7a1a', { roughness: 0.4 }), eye: mat('#111'), brass: mat('#c9a04a', { metalness: 0.8, roughness: 0.3 }), red: mat('#c9302c'), white: mat('#f2f0ea'),
     steel: mat('#aeb6bb', { metalness: 0.7, roughness: 0.35 }), dark: mat('#2b2f33'), pink: mat('#ff7eb0', { roughness: 0.3 }), skin: mat('#d9a27e'), lamp: new THREE.MeshBasicMaterial({ color: '#2a2f2c' }), lampOn: new THREE.MeshBasicMaterial({ color: '#7dffb0' }),
@@ -11129,7 +11507,7 @@ const WORLD = (() => {
   function hud() {
     const el = document.getElementById('tasks'); if (!el) return;
     const pips = (n, of, c) => `<s style="--c:${c}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(of - n)}</s>`;
-    el.innerHTML = `<span class="t"><em>valves</em>${pips(S.valves, 4, '#ff6a5c')}</span><span class="t"><em>key</em>${pips(S.key ? 1 : 0, 1, '#ffcf5a')}</span><span class="t"><em>ducks</em><b>${S.ducks}<small>/${NDUCK}</small>${S.carry ? ` <small>· ${S.carry} in hand</small>` : ''}</b></span>` + (S.unlocked ? '<span class="go">the way out is open</span>' : '');
+    el.innerHTML = `<span class="t"><em>valves</em>${pips(S.valves, 4, '#ff6a5c')}</span><span class="t"><em>key</em>${pips(S.key ? 1 : 0, 1, '#ffcf5a')}</span><span class="t"><em>ducks</em><b>${S.ducks}<small>/${NDUCK}</small>${S.carry ? ` <small>· ${S.carry} in hand</small>` : ''}</b></span>` + (S.unlocked ? '<span class="go">the way out is open</span>' : '') + (S.plugReady && !S.unlocked ? '<span class="go">the ducks want the deepest pool</span>' : '');
   }
 
   // ---- throwing a duck (Q): it squeaks where it lands, and if she can't see you she goes to look
@@ -11584,7 +11962,7 @@ const MARK = (() => {
   }
   // labels are placed so they never sit on top of each other (or the HUD): the nearest and most useful first; one that can't
   // find room shows just its dot
-  const cw = (t, px) => t.length * px + 6;
+  const cw = (t, px) => t.length * px * UX.tz + 6;
   let VW = innerWidth, VH = innerHeight, crewEl = null, roomEl = null, crewO = -1;
   addEventListener('resize', () => { VW = innerWidth; VH = innerHeight; });
   const sty = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style[k] = v; } };
@@ -11606,14 +11984,16 @@ const MARK = (() => {
       if (edge) { const top = TOUCH.on ? 0.7 : 0.86; let q = Math.max(Math.abs(sx) / 0.92, sy > 0 ? sy / top : -sy / 0.86); if (q < 1e-3) { sy = -0.86; q = 1; } sx /= q; sy /= q; }   // (on a phone, clear of the buttons at the top)
       const up = m.dy > 1.6 ? ' ↑' : m.dy < -1.6 ? ' ↓' : '';
       let sub = m.sub && !edge && (m.d < 30 || m.kind === 'p') ? m.sub : '';
-      if (TOUCH.on && sub) sub = sub.replace('(C)', '(DIVE)').replace('hold E', 'hold USE');
+      if (sub) sub = UX.sub(sub);
       items.push({ m, edge, px: (sx * 0.5 + 0.5) * W, py: (-sy * 0.5 + 0.5) * H, a: Math.atan2(-sy, sx), head: `${m.name} · ${Math.round(m.d)} m${up}`, sub,
         pri: m.kind === 'p' ? 0 : m.kind === 'x' ? 1 : edge ? 3 : 2 });
     }
     items.sort((p, q) => p.pri - q.pri || p.m.d - q.m.d);
     // what's already on screen: the tasks list, your friends' list, the prompt under the crosshair, the subtitles
-    const taken = [[0, 0, 236, 150], ...(roomEl.style.opacity === '1' ? [[0, H - 104, 340, H]] : []), [W - 230, 0, W, 40 + 22 * (NET.on ? 8 : 0)], [W / 2 - 170, H / 2 + 14, W / 2 + 170, H / 2 + 48], TOUCH.on ? [W * 0.28, H - 70, W * 0.72, H] : [W / 2 - 300, H - 112, W / 2 + 300, H - 50]];
-    if (TOUCH.on) taken.push([W - 260, H - 220, W, H], [W / 2 - 40, 0, W / 2 + 90, 60]);
+    const z = UX.tz, bz = UX.bs, lf = UX.lefty;
+    const taken = [[0, 0, 236 * z, 150 * z], ...(roomEl.style.opacity === '1' ? [lf ? [W - 340 * z, H - 104 * z, W, H] : [0, H - 104 * z, 340 * z, H]] : []), [W - 230 * z, 0, W, (40 + 22 * (NET.on ? 8 : 0)) * z], [W / 2 - 170 * z, H / 2 + 14, W / 2 + 170 * z, H / 2 + 14 + 34 * z], TOUCH.on ? [W * 0.28, H - 70 * z * z, W * 0.72, H] : [W / 2 - 320 * z, H - 112 - 38 * z, W / 2 + 320 * z, H - 50]];
+    if (TOUCH.on) taken.push(lf ? [0, H - 220 * bz, 260 * bz, H] : [W - 260 * bz, H - 220 * bz, W, H], [W / 2 - 40, 0, W / 2 + 90, 60]);
+    UX.taken(taken);
     const free = (x0, y0, x1, y1) => x0 > 2 && x1 < W - 2 && y0 > 2 && y1 < H - 2 && !taken.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
     for (const it of items) taken.push([it.px - 7, it.py - 7, it.px + 7, it.py + 7]);   // every dot first: no label covers one
     let n = 0;
@@ -11622,8 +12002,8 @@ const MARK = (() => {
       const hw = cw(it.head, 7.1), sw = it.sub ? cw(it.sub, 6) : 0;
       let lab = null, withSub = !!it.sub;
       for (let pass = 0; pass < 2 && !lab; pass++) {
-        const w = Math.max(hw, withSub ? sw : 0), h = withSub ? 32 : 18;
-        const tries = it.edge ? [[-w / 2, 15], [-w / 2, -15 - h], [15, -h / 2], [-15 - w, -h / 2]] : [[11, -9], [11, 9], [-11 - w, -9], [11, -27], [-w / 2, 10], [-w / 2, -10 - h], [11, 27], [-11 - w, 9]];
+        const w = Math.max(hw, withSub ? sw : 0), h = (withSub ? 32 : 18) * UX.tz, z = UX.tz;
+        const tries = it.edge ? [[-w / 2, 15], [-w / 2, -15 - h], [15, -h / 2], [-15 - w, -h / 2]] : [[11, -9 * z], [11, 9 * z], [-11 - w, -9 * z], [11, -27 * z], [-w / 2, 10], [-w / 2, -10 - h], [11, 27 * z], [-11 - w, 9 * z]];
         for (const [ox, oy] of tries) if (free(px + ox, py + oy, px + ox + w, py + oy + h)) { lab = [ox, oy, w, h]; break; }
         if (!lab) withSub = false;
       }
@@ -11633,7 +12013,7 @@ const MARK = (() => {
       const t = lab ? it.head + (withSub ? `<em>${it.sub}</em>` : '') : '';
       const sp = e.lastChild; if (e._t !== t) { e._t = t; sp.innerHTML = t; }
       if (lab) { sty(sp, 'left', lab[0].toFixed(0) + 'px'); sty(sp, 'top', lab[1].toFixed(0) + 'px'); }
-      const cls = 'mk ' + it.m.kind + (it.edge ? ' edge' : ''); if (e.className !== cls) e.className = cls;
+      const cls = 'mk ' + it.m.kind + (it.edge ? ' edge' : '') + (UX.MKS[it.m.name] || ''); if (e.className !== cls) e.className = cls;
       if (e._c !== it.m.col) { e._c = it.m.col; e.style.setProperty('--c', it.m.col); } if (it.edge && e._a !== it.a) { e._a = it.a; e.style.setProperty('--a', it.a + 'rad'); }
       sty(e, 'opacity', String(it.edge ? 0.8 : it.m.kind === 'p' ? 1 : clamp(1.1 - it.m.d / 90, 0.5, 1).toFixed(2)));
     }
@@ -11678,7 +12058,27 @@ function gfxApply() {
     for (const m of mats) if (!m.defines || m.defines.LITE !== L) { m.defines = Object.assign({}, m.defines, { LITE: L }); m.needsUpdate = true; }
   } catch (e) { }
   try { const n = cfg.lamps || 6; LPOOL.forEach((l, i) => { l.visible = i < n; }); } catch (e) { }
+  try { cheapApply(); } catch (e) { console.warn('cheap', e); }
 }
+// (potato phones) ordinary lit materials become Lambert: the same colour, texture and lights, worked out per vertex
+var CHEAP = false, CHEAPM = null;
+function cheapMat(m) {
+  if (!m || !m.isMeshStandardMaterial || m.envMap) return m;   // (the few shiny things keep their reflections)
+  const ob = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
+  if (ob && ob !== RME_OBC && !m.userData.lift) return m;   // (custom shaders: left as they are)
+  CHEAPM = CHEAPM || new Map(); let c = CHEAPM.get(m); if (c) return c;
+  c = new THREE.MeshLambertMaterial({ name: m.name, color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity,
+    transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, alphaMap: m.alphaMap, side: m.side, vertexColors: m.vertexColors, depthWrite: m.depthWrite, depthTest: m.depthTest,
+    fog: m.fog, toneMapped: m.toneMapped, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, skinning: m.skinning });
+  if (ob && ob !== RME_OBC) c.onBeforeCompile = ob;
+  c.userData.std = m; CHEAPM.set(m, c); return c;
+}
+function cheapObj(root) {
+  root.traverse(o => { if (!o.isMesh || !o.material) return; let p = o; while (p) { if ((typeof MONK !== 'undefined' && p === MONK.group) || (p.userData && p.userData.monkey)) return; p = p.parent; }
+    if (Array.isArray(o.material)) o.material = o.material.map(m => CHEAP ? cheapMat(m) : (m.userData.std || m));
+    else o.material = CHEAP ? cheapMat(o.material) : (o.material.userData.std || o.material); });
+}
+function cheapApply() { const on = IS_TOUCH && QUALITY.active === 'potato'; if (on === CHEAP) return; CHEAP = on; cheapObj(scene); }
 gfxApply();
 // compile every shader now, behind the loading screen, not the first time a room, the water or an effect comes into view
 function gfxWarm() {
@@ -11713,6 +12113,25 @@ function prewarm(root) {
   delete scene.traverse;
 }
 prewarm(scene);
+// draw everything once into a 4x4 target: hidden things shown, nothing culled, every layer, the room packs one triangle each
+function gpuWarm(extra, all) {
+  const hid = [], fc = [], pk = [], lm = camera.layers.mask;
+  const walk = o => { if (o === MONK.group) return; if (!o.visible && !o.isLight) { hid.push(o); o.visible = true; }
+    if (o.frustumCulled && (o.isMesh || o.isPoints || o.isLine)) { fc.push(o); o.frustumCulled = false; } for (const c of o.children) walk(c); };
+  for (const o of extra) { scene.add(o); walk(o); }
+  if (all) { walk(scene); for (const P of PACKS) if (P.geo) { pk.push([P.geo, P.geo.drawRange.start, P.geo.drawRange.count]); P.geo.setDrawRange(0, 3); for (const k in P.geo.attributes) P.geo.attributes[k].onUpload(function () { this.up = true; }); } }
+  const rt = renderer.getRenderTarget(); camera.layers.enableAll();
+  try { renderer.setRenderTarget(FAST_RT); renderer.render(scene, camera); } catch (e) { console.warn('gpuWarm', e); }
+  renderer.setRenderTarget(rt); camera.layers.mask = lm;
+  for (const o of hid) o.visible = false; for (const o of fc) o.frustumCulled = true; for (const [g, a, b] of pk) g.setDrawRange(a, b);
+  for (const o of extra) scene.remove(o);
+}
+if (IS_TOUCH && post.fast) {
+  gpuWarm([], true); let freed = 0;
+  for (const P of PACKS) if (P.geo) for (const k in P.geo.attributes) { const a = P.geo.attributes[k]; if (a.up && a.array.length) { freed += a.array.byteLength; a.array = new a.array.constructor(0); } }
+  if (freed) renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());   // (the GPU lost them: start again)
+  HER.warm();
+}
 function updateLightPool() {
   const c = camera.position, cand = [];
   for (const v of LIGHTS) if (v.L.intensity > 0.001) cand.push([v.L.intensity / (1 + c.distanceToSquared(v.L.position) * 0.15), v]);
@@ -11731,10 +12150,11 @@ let doorSig = -1, idleQ = 0, rearQ = 0;
 function step(dt) {
   time += dt; U.uTime.value = time; compMat.uniforms.uTime.value = time;
   if (playing) TOUCH.ease(dt);
+  if (!playing && NET.on && started && !GAME.over && !P.dead && WORLD.S.struggle) WORLD.updStruggle(dt);
   if (playing && !GAME.over && !P.dead) { if (!WORLD.updStruggle(dt)) { if (P.locker) WORLD.updLocker(dt); else updatePlayer(dt); } }
   if (!GAME.over && (playing || (NET.on && started))) { if (NET.client) HER.mirror(dt); else { RAGE.update(dt); HER.update(dt); } WORLD.update(dt); FINDS.update(dt); }
   NET.update(dt); MARK.update(); TOUCH.update(dt);
-  if (started) poseMonkey(dt); else menuCam(dt);
+  if (started) { poseMonkey(dt); UX.cam(dt); } else menuCam(dt); UX.update(dt);
   { let sig = 0; DOORS.forEach((d, i) => { if (d.open) sig |= 1 << i; }); if (sig !== doorSig) { doorSig = sig; HER.doorsV++; NAV.syncDoors(); } }
   for (const d of DOORS) { const was = d.ang; d.ang += (d.target - d.ang) * Math.min(1, dt * 5); d.shake = (d.shake || 0) * Math.pow(0.004, dt);
     d.pivot.rotation.y = d.base + d.ang + Math.sin(time * 70) * (d.shake || 0); if (Math.abs(d.ang - was) > 1e-4) renderer.shadowMap.needsUpdate = true; }
