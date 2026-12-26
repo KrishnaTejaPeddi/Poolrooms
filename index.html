@@ -10923,7 +10923,7 @@ const UI = (() => {
   for (const b of qa('#menu [data-go]')) b.addEventListener('click', () => go(b.dataset.go));
   for (const b of qa('#menu .back')) b.addEventListener('click', () => { back(); });
   // keys typed into the menu stay in the menu (the game's own key handler swallows space, and would see WASD)
-  for (const t of ['keydown', 'keyup']) menu.addEventListener(t, e => e.stopPropagation());
+  for (const t of ['keydown', 'keyup']) menu.addEventListener(t, e => { if (!menu.classList.contains('gone')) e.stopPropagation(); });   // (typing a name doesn't move the monkey; a hidden menu keeps nothing)
   addEventListener('keydown', e => {
     if (!vis()) {   // playing with the cursor loose: ESC still pauses
       if (e.key === 'Escape' && playing && !TOUCH.on && !document.pointerLockElement) { playing = false; for (const k in KEYS) KEYS[k] = false; menu.classList.remove('gone'); }
@@ -11099,6 +11099,7 @@ function enter() {
   if (GAME.over) return;
   if (!started) { started = true; P.t0 = time; MONK.group.visible = true; if (!UX.begin()) say(NET.on ? 'find your friends, then find the way out. the markers show where things are' : 'find the way out. shut the doors behind you. she can open them, it just takes her a while'); if (!NET.client) HER.init(); }
   playing = true; menu.classList.add('gone'); $('hud').style.opacity = 1;
+  const ae = document.activeElement; if (ae && ae !== document.body && menu.contains(ae) && ae.blur) ae.blur();   // (the button just pressed lets go of the keyboard)
 }
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement === renderer.domElement) enter(); else { playing = false; if (!GAME.over) menu.classList.remove('gone'); for (const k in KEYS) KEYS[k] = false; } });
 addEventListener('resize', () => post.resize());
